@@ -40,7 +40,7 @@ The browser suite starts an isolated local static server, mocks all RPC response
 
 ## Privacy and RPC
 
-The static page has no analytics, cookies, or browser storage. Scanner addresses go to the RPC URL configured in the page; the RPC operator may process them under its own policy. If the optional proxy is used, it forwards requests to its configured upstream. See [PRIVACY.md](./PRIVACY.md).
+The static page has no analytics, cookies, or browser storage. Scanner addresses go to the RPC URL configured in the page (default: `https://solana-rpc.publicnode.com`); the RPC operator may process them under its own policy and may rate-limit requests. If the optional proxy is used, it forwards requests to its configured upstream. See [PRIVACY.md](./PRIVACY.md).
 
 ## Production static site
 

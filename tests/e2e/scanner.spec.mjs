@@ -4,7 +4,7 @@ const ADDRESS="9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin";
 const phrase="abandon ability able about above absent absorb abstract absurd abuse access accident";
 
 async function mockRpc(page,handler){
-  await page.route("https://api.mainnet-beta.solana.com",async route=>{
+  await page.route("https://solana-rpc.publicnode.com",async route=>{
     const request=route.request().postDataJSON();
     const body=handler(request);
     await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({jsonrpc:"2.0",id:1,...body})});
