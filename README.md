@@ -46,7 +46,7 @@ The static page has no analytics, cookies, or browser storage. Scanner addresses
 
 `npm run build` bundles the pinned ML-DSA library into `vendor/` and produces `dist/`. The build removes `http://localhost:8787` from the production HTML CSP; `_headers` also has no localhost origin. The source `index.html` intentionally permits the local development proxy.
 
-The GitHub Pages workflow builds `dist/`, runs unit and browser tests, then deploys from `main`. GitHub Pages does not apply the `_headers` file; the production HTML CSP meta policy remains active.
+The GitHub Pages workflow builds `dist/`, runs unit and browser tests, then deploys from `main`. GitHub Pages does not apply the `_headers` file; the production HTML CSP meta policy remains active. The Vercel project is configured by `vercel.json` to build `dist/` as a static site; this override is important because the root `Dockerfile` is for the optional RPC proxy, not the web frontend.
 
 ## Optional RPC proxy
 
