@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https: http://localhost:8787; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Keyward: post-quantum readiness for Solana</title>
+<meta name="description" content="Check Solana addresses for quantum exposure and use NIST post-quantum tools, all in your browser.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#scan">Skip to scanner</a>
+<noscript><p class="note">Keyward needs JavaScript. It runs entirely in your browser.</p></noscript>
+<header class="top"><a class="brand" href="#top"><img class="logo" src="assets/logo.svg" alt="" width="36" height="36"><span>KEYWARD</span></a>
+<nav aria-label="Sections"><a href="#scan">Scanner</a><a href="#tools">Tools</a><a href="#nist">NIST</a><a href="#about">About</a></nav></header>
+<main id="top">
+<section class="hero">
+<h1>Know which keys the quantum era will reach first.</h1>
+<p class="lede">Keyward reads public Solana data and ranks wallets, programs and token mints by exposure. It also offers educational tools and a reference to NIST post-quantum standards. Everything runs in your browser.</p>
+<p class="note">This is a planning aid. It does not imply that a quantum attack exists today.</p>
+</section>
+
+<section id="scan"><h2>Address scanner</h2>
+<p class="note"><b>Never paste a seed phrase or private key.</b> Only public addresses are needed. This is a planning aid, not a security audit.</p>
+<label for="addrs">Addresses (one per line, up to 50)</label>
+<textarea id="addrs" spellcheck="false" aria-describedby="address-note" placeholder="Paste public addresses here"></textarea>
+<span id="address-note" class="small">Only public addresses are sent to the configured RPC endpoint.</span>
+<label for="rpc">RPC endpoint (https)</label>
+<input type="text" id="rpc" value="https://api.mainnet-beta.solana.com" spellcheck="false">
+<p class="small">The public endpoint is rate-limited. For larger lists, use your own provider URL.</p>
+<div class="row"><button class="p" id="run">Check addresses</button><button id="sample" type="button">Try an example</button><button id="csv" type="button" disabled>Download CSV</button><button id="json" type="button" disabled>Download JSON</button></div>
+<p id="status" role="status" aria-live="polite" class="small"></p>
+<div id="summary" class="sum" hidden></div><div id="out"></div>
+<p class="small">Wallet priority is based on SOL balance only. Authority-account ownership can indicate program ownership, but this tool does not identify multisig wallets that are ordinary system accounts or determine exchange custody.</p>
+</section>
+
+<section id="tools"><h2>Quantum tools</h2>
+
+<article class="card"><h3>Migration timing (Mosca’s inequality)</h3>
+<p>If the years your data must stay secret plus the years migration takes exceed the years until a quantum attacker exists, you are already late.</p>
+<div class="grid3">
+<div><label for="mx">Secrecy needed (years)</label><input type="number" id="mx" min="0" max="50" value="5"></div>
+<div><label for="my">Migration time (years)</label><input type="number" id="my" min="0" max="30" value="3"></div>
+<div><label for="mz">Years until quantum attacker</label><input type="number" id="mz" min="0" max="50" value="8"></div></div>
+<p id="mres" class="result" role="status"></p></article>
+
+<article class="card"><h3>Signature size comparison</h3>
+<p>Sizes in bytes. Solana transactions are limited to 1,232 bytes, and a real transaction also carries accounts and instructions, so these fits are best cases.</p>
+<div class="scroll" role="region" aria-label="Signature size comparison table" tabindex="0"><table><thead><tr><th scope="col">Scheme</th><th scope="col">NIST level</th><th scope="col">Public key</th><th scope="col">Signature</th><th scope="col">Status</th><th scope="col">Signature fits</th><th scope="col">Key + signature fits</th></tr></thead><tbody id="algs"></tbody></table></div></article>
+
+<article class="card"><h3>Lamport one-time signatures (concept)</h3>
+<p>Lamport signatures are a hash-based, one-time signature construction. Keyward does not implement this signature scheme; cryptographic operations should use a vetted library. This conceptual note is educational, not for protecting funds.</p></article>
+
+<article class="card"><h3>Sign and verify (ML-DSA-44)</h3>
+<p>Generate an ephemeral key in this browser, then sign and verify a message locally. Educational only; not for funds. Do not use this demo for real keys or production signing.</p>
+<label for="mldsa-message">Message</label><input type="text" id="mldsa-message" value="Keyward ML-DSA demo">
+<div class="row"><button id="mldsa-generate" type="button">1. Generate key</button><button id="mldsa-sign" type="button" disabled>2. Sign</button><button id="mldsa-verify" type="button" disabled>3. Verify</button></div>
+<p id="mldsa-sizes" class="small" role="status" aria-live="polite">ML-DSA-44 sizes will be shown after key generation.</p>
+<pre id="mldsa-output" class="out" role="status" aria-live="polite">Generate a key to begin. Keys and signatures are kept only in page memory.</pre></article>
+
+<article class="card"><h3>Hash tool</h3>
+<label for="hin">Text</label><input type="text" id="hin" value="keyward">
+<pre id="hout" class="out"></pre></article>
+</section>
+
+<section id="nist"><h2>NIST post-quantum standards</h2>
+<p>NIST’s security categories 1, 3 and 5 compare attack costs with breaking AES-128, AES-192 and AES-256. Confirm current publication status at <a href="https://csrc.nist.gov/" rel="noreferrer">csrc.nist.gov</a>.</p>
+<div class="scroll" role="region" aria-label="NIST post-quantum standards table" tabindex="0"><table><thead><tr><th scope="col">Standard</th><th scope="col">Algorithm</th><th scope="col">Purpose</th><th scope="col">Status</th></tr></thead><tbody>
+<tr><td><a href="https://csrc.nist.gov/pubs/fips/203/final" rel="noreferrer">FIPS 203</a></td><td>ML-KEM (Kyber)</td><td>Key encapsulation</td><td>Final, Aug 13, 2024</td></tr>
+<tr><td><a href="https://csrc.nist.gov/pubs/fips/204/final" rel="noreferrer">FIPS 204</a></td><td>ML-DSA (Dilithium)</td><td>Digital signatures</td><td>Final, Aug 13, 2024</td></tr>
+<tr><td><a href="https://csrc.nist.gov/pubs/fips/205/final" rel="noreferrer">FIPS 205</a></td><td>SLH-DSA (SPHINCS+)</td><td>Hash-based signatures</td><td>Final, Aug 13, 2024</td></tr>
+<tr><td>FIPS 206</td><td>FN-DSA (Falcon)</td><td>Compact signatures</td><td>verify at csrc.nist.gov</td></tr>
+<tr><td>HQC</td><td>Hamming Quasi-Cyclic</td><td>Key encapsulation</td><td>verify at csrc.nist.gov</td></tr>
+<tr><td>NIST IR 8547</td><td>Transition plan</td><td>Cryptographic transition</td><td>verify at csrc.nist.gov</td></tr></tbody></table></div>
+<ul class="list"><li>Symmetric ciphers and hashes remain usable. Grover’s algorithm roughly halves their effective strength, so prefer AES-256 and SHA-256 or stronger.</li>
+<li>Use hybrid modes (classical plus post-quantum) during migration, and keep algorithm choices easy to swap.</li>
+<li>Solana’s post-quantum wallet plans and currently available account types should be verified against current official Solana documentation.</li></ul>
+</section>
+
+<section id="about"><h2>About and limits</h2>
+<p>Keyward is a client-side tool. It has no server, no analytics and no storage, and it only contacts the RPC endpoint you set. It does not move funds, and it cannot make an account quantum-safe. Beware of anyone selling “quantum-safe” tokens or wallets that Solana has not finalized.</p>
+</section>
+</main>
+<footer>KEYWARD. Public data only. Not financial or security advice.</footer>
+<script src="js/core.js"></script>
+<script src="js/scanner.js"></script>
+<script src="vendor/ml-dsa-44.js"></script>
+<script src="js/tools.js"></script>
+</body>
+</html>
